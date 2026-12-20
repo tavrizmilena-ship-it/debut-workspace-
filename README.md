@@ -6,8 +6,15 @@ Internal workspace for the DÉBUT Community team: tasks, projects, calendar, clu
 
 **Stack:** Next.js 14 (App Router) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth, Realtime, Storage) · Vercel.
 
-> **Status:** Phase 1 (infrastructure, authentication, roles, security, team access) is done.
-> Phase 2 (tasks, My Tasks, dashboard, realtime UI) is in progress.
+> **Status:** Phase 1 (infrastructure, authentication, roles, security, team access) and
+> Phase 2 (tasks: table / kanban / list, filters, task details with checklist, comments and history,
+> My Tasks, dashboard, notifications, realtime sync) are built. Next: projects, CRM, calendar.
+
+### Realtime design
+- One Realtime channel per workspace for tasks, collaborators, projects and members; per-task channels for checklist, comments and history while a task is open.
+- Every change carries a `version`. Updates are written as `… where id = X and version = N`, so a stale write never overwrites someone else's newer change — the app reloads the latest version and asks the user to repeat their edit.
+- Optimistic UI with rollback on failure; older versions arriving late are ignored.
+- On disconnect the app retries with backoff, shows **Offline**, and re-fetches everything once reconnected or when the tab becomes visible again.
 
 ---
 

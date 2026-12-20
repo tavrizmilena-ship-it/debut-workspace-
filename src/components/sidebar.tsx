@@ -3,11 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { ChevronsLeft, ChevronsRight, LayoutDashboard, LogOut, Menu, Settings, Users, X } from 'lucide-react';
+import { CheckSquare, ChevronsLeft, ChevronsRight, LayoutDashboard, ListTodo, LogOut, Menu, Settings, X } from 'lucide-react';
 import { Wordmark } from '@/components/brand';
 import { cn } from '@/lib/utils';
 
-const NAV = [{ href: '/', label: 'Overview', icon: LayoutDashboard }];
+const NAV = [
+  { href: '/', label: 'Overview', icon: LayoutDashboard },
+  { href: '/my-tasks', label: 'My Tasks', icon: CheckSquare },
+  { href: '/tasks', label: 'All Tasks', icon: ListTodo },
+];
 
 export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join('') || '?';
@@ -30,7 +34,7 @@ export function Sidebar({ name, isAdmin }: { name: string; isAdmin: boolean }) {
     });
   }
 
-  const items = [...NAV, ...(isAdmin ? [{ href: '/settings/team', label: 'Team', icon: Users }] : [])];
+  const items = NAV;
 
   const body = (
     <div className="flex h-full flex-col">
