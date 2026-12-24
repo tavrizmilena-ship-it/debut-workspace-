@@ -33,6 +33,7 @@ export default function SetPasswordPage() {
       setBusy(false);
       return;
     }
+    try { sessionStorage.removeItem('debut-needs-password'); } catch {}
     // Next: set up / verify the authenticator app.
     window.location.replace('/admin-login');
   }

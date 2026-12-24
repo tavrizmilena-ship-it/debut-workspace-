@@ -49,6 +49,8 @@ export default function ConfirmPage() {
         return setError(failed);
       }
       window.history.replaceState(null, '', url.pathname);
+      // Remember that this session came from an email link: a password must be set before anything else.
+      try { sessionStorage.setItem('debut-needs-password', '1'); } catch {}
       window.location.replace('/admin-login/set-password');
     })();
   }, []);

@@ -24,6 +24,9 @@ export default function AdminLoginPage() {
 
   // Decide which step applies to the current session (e.g. signed in with password but 2FA pending).
   async function nextStep() {
+    try {
+      if (sessionStorage.getItem('debut-needs-password') === '1') return window.location.replace('/admin-login/set-password');
+    } catch {}
     const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     if (!aal || !aal.currentLevel) return setStep('password');
     if (aal.currentLevel === 'aal2') return window.location.replace('/');
