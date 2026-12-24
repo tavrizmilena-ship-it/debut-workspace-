@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, ListTodo, Plus } from 'lucide-react';
+import { AlertCircle, ArrowRight, CalendarClock, CheckCircle2, CircleDot, ListTodo } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { Topbar } from '@/components/topbar';
 import { useWorkspace } from '@/components/workspace-provider';
@@ -20,7 +20,7 @@ function greeting(h: number) {
 }
 
 export function OverviewScreen() {
-  const { me, tasks, tasksLoaded, members, membersById, projectsById, isAdmin, openCreate, openTask } = useWorkspace();
+  const { me, tasks, tasksLoaded, members, membersById, projectsById, isAdmin, openTask } = useWorkspace();
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []); // client clock → correct local greeting
 
@@ -64,13 +64,11 @@ export function OverviewScreen() {
             <h2 className="text-2xl font-bold tracking-tight">{now ? greeting(now.getHours()) : 'Hello'}, {me.name.split(' ')[0]}!</h2>
             <p className="mt-1 text-sm text-ink-muted">{now?.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
           </div>
-          <div className="ml-auto flex gap-2">
-            {isAdmin ? (
-              <button onClick={() => openCreate()} className="btn-primary"><Plus className="h-4 w-4" />New task</button>
-            ) : (
+          {!isAdmin && (
+            <div className="ml-auto">
               <Link href="/my-tasks" className="btn-primary">My tasks<ArrowRight className="h-4 w-4" /></Link>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">

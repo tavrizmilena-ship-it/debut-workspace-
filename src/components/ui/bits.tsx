@@ -58,7 +58,7 @@ export function StatusSelect({ value, onChange, disabled, size = 'md' }: {
   return (
     <div ref={ref} className="relative" onClick={(e) => e.stopPropagation()}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="listbox" aria-expanded={open}
-        className={cn('inline-flex items-center gap-1 rounded-full font-semibold transition hover:ring-2 hover:ring-line',
+        className={cn('inline-flex items-center gap-1 whitespace-nowrap rounded-full font-semibold transition hover:ring-2 hover:ring-line',
           m.pill, size === 'sm' ? 'px-2 py-0.5 text-xs' : 'px-2.5 py-1 text-xs')}>
         {m.label}<ChevronDown className="h-3 w-3 opacity-60" />
       </button>

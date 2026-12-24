@@ -12,7 +12,7 @@ export function Topbar({ title, children }: { title: string; children?: React.Re
   const { isAdmin, openCreate, connection } = useWorkspace();
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
   return (
-    <div className="sticky top-0 z-20 border-b border-line bg-paper/90 backdrop-blur lg:top-0">
+    <div className="sticky top-14 z-20 border-b border-line bg-paper/90 backdrop-blur lg:top-0">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-8">
         <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
         <span className="hidden text-sm text-ink-faint md:inline">{today}</span>
