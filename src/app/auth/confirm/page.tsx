@@ -38,7 +38,7 @@ export default function ConfirmPage() {
         const { error } = await supabase.auth.exchangeCodeForSession(url.searchParams.get('code')!);
         failed = error?.message ?? null;
       } else {
-        failed = 'This link is incomplete.';
+        failed = 'Ссылка неполная';
       }
       if (failed) return setError(failed);
       window.history.replaceState(null, '', url.pathname);
@@ -47,15 +47,15 @@ export default function ConfirmPage() {
   }, []);
 
   return (
-    <AuthShell subtitle="Admin accounts use a password and an authenticator app.">
+    <AuthShell subtitle="Админы входят по паролю и коду из приложения-аутентификатора.">
       {error ? (
         <>
-          <h1 className="text-lg font-bold">This link didn’t work</h1>
-          <p className="mt-1 text-sm text-ink-muted">{error}. Links work once and expire after an hour — request a new one.</p>
-          <Link href="/admin-login" className="btn-secondary mt-5 w-full">Back to sign-in</Link>
+          <h1 className="text-lg font-bold">Ссылка не сработала</h1>
+          <p className="mt-1 text-sm text-ink-muted">{error}. Ссылки одноразовые и действуют час — запросите новую.</p>
+          <Link href="/admin-login" className="btn-secondary mt-5 w-full">Ко входу</Link>
         </>
       ) : (
-        <div className="flex items-center gap-3 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" /> Checking your link…</div>
+        <div className="flex items-center gap-3 text-sm text-ink-muted"><Loader2 className="h-4 w-4 animate-spin" /> Проверяем ссылку…</div>
       )}
     </AuthShell>
   );

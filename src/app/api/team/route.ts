@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => ({}));
   const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
   if (fullName.length < 1 || fullName.length > 80) {
-    return NextResponse.json({ error: 'Enter a name (up to 80 characters).' }, { status: 400 });
+    return NextResponse.json({ error: 'Введите имя (до 80 символов).' }, { status: 400 });
   }
 
   const admin = createAdminClient();
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   });
   if (error || !created.user) {
     console.error('createUser failed', error);
-    return NextResponse.json({ error: 'Could not create the account. Please try again.' }, { status: 500 });
+    return NextResponse.json({ error: 'Не получилось создать аккаунт. Попробуйте ещё раз.' }, { status: 500 });
   }
 
   try {
@@ -33,6 +33,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ userId: created.user.id, fullName, ...invite });
   } catch (e) {
     console.error('issueAccessCode failed', e);
-    return NextResponse.json({ error: 'Account created, but the code could not be issued. Use “New code”.' }, { status: 500 });
+    return NextResponse.json({ error: 'Аккаунт создан, но код не выдан. Нажмите «Новый код».' }, { status: 500 });
   }
 }

@@ -27,12 +27,12 @@ export async function getContext(): Promise<Ctx | null> {
  */
 export async function requireAdmin(): Promise<Ctx | NextResponse> {
   const ctx = await getContext();
-  if (!ctx) return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+  if (!ctx) return NextResponse.json({ error: 'Нужно войти' }, { status: 401 });
   const { data: ok, error } = await ctx.supabase.rpc('is_workspace_admin', { ws: ctx.workspaceId });
-  if (error) return NextResponse.json({ error: 'Could not verify permissions' }, { status: 500 });
+  if (error) return NextResponse.json({ error: 'Не получилось проверить права' }, { status: 500 });
   if (!ok) {
     return NextResponse.json(
-      { error: 'Admin access needs a session verified with your authenticator app.' },
+      { error: 'Для админских действий подтвердите вход кодом из приложения-аутентификатора.' },
       { status: 403 },
     );
   }

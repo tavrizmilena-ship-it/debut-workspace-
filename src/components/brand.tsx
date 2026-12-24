@@ -12,7 +12,7 @@ export function AuthShell({ children, subtitle }: { children: React.ReactNode; s
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Wordmark className="text-2xl" />
-          <p className="mt-1 text-sm text-ink-muted">Workspace</p>
+          <p className="mt-1 text-sm text-ink-muted">Рабочее пространство</p>
         </div>
         <div className="card p-6 sm:p-7">{children}</div>
         <p className="mt-6 text-center text-xs text-ink-faint">{subtitle}</p>

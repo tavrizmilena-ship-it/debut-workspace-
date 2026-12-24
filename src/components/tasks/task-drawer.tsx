@@ -3,10 +3,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { toast } from 'sonner';
-import { Archive, Calendar, CheckSquare, Loader2, MessageSquare, Plus, Send, Trash2, X } from 'lucide-react';
+import { Archive, Calendar, CheckSquare, Hand, Loader2, MessageSquare, Plus, Send, Trash2, Undo2, X } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useWorkspace } from '@/components/workspace-provider';
-import { Avatar, PriorityMark, StatusSelect } from '@/components/ui/bits';
+import { Avatar, FreeBadge, PriorityMark, StatusSelect } from '@/components/ui/bits';
+import { ProjectIcon, tint } from '@/lib/project-icons';
 import { PRIORITIES, formatDue, friendlyError, isOverdue, timeAgo } from '@/lib/task-meta';
 import { describeActivity } from '@/lib/activity-text';
 import type { Activity, ChecklistItem, Comment, Task } from '@/lib/types';
@@ -30,11 +31,11 @@ export function TaskDrawer() {
   return (
     <div className="fixed inset-0 z-40 flex justify-end">
       <div className="absolute inset-0 bg-ink/20 animate-[fade_.15s_ease-out]" onClick={() => openTask(null)} />
-      <aside role="dialog" aria-modal="true" aria-label="Task details"
+      <aside role="dialog" aria-modal="true" aria-label="Задача"
         className="relative flex h-full w-full max-w-xl flex-col bg-white shadow-2xl animate-[slidein_.18s_ease-out]">
         {task ? <TaskDetails key={task.id} task={task} /> : (
           <div className="flex h-full flex-col items-center justify-center gap-3 p-8 text-center text-sm text-ink-muted">
-            {tasksLoaded ? <>This task was archived or deleted.<button className="btn-secondary" onClick={() => openTask(null)}>Close</button></>
+            {tasksLoaded ? <>Эта задача в архиве или удалена.<button className="btn-secondary" onClick={() => openTask(null)}>Закрыть</button></>
               : <Loader2 className="h-5 w-5 animate-spin" />}
           </div>
         )}
@@ -45,8 +46,8 @@ export function TaskDrawer() {
 
 function TaskDetails({ task }: { task: Task }) {
   const ws = useWorkspace();
-  const { isAdmin, membersById, projectsById, members, projects, categories, updateTask, deleteTask, openTask,
-    canChangeStatus, collaborators, setCollaborators, recentlyChanged } = ws;
+  const { isAdmin, me, membersById, projectsById, members, projects, categories, updateTask, deleteTask, openTask,
+    canChangeStatus, collaborators, setCollaborators, recentlyChanged, claimTask, releaseTask } = ws;
   const supabase = createClient();
   const [title, setTitle] = useState(task.title);
   const [description, setDescription] = useState(task.description ?? '');
@@ -59,85 +60,101 @@ function TaskDetails({ task }: { task: Task }) {
   const project = task.project_id ? projectsById.get(task.project_id) : null;
 
   async function archive() {
-    if (await save({ archived_at: new Date().toISOString() })) { toast.success('Task archived'); openTask(null); }
+    if (await save({ archived_at: new Date().toISOString() })) { toast.success('Задача в архиве'); openTask(null); }
   }
   async function remove() {
-    if (!confirm(`Delete “${task.title}” permanently? Its checklist and comments are deleted too. Archiving keeps history instead.`)) return;
-    if (await deleteTask(task.id)) { toast.success('Task deleted'); openTask(null); }
+    if (!confirm(`Удалить «${task.title}» навсегда? Чек-лист и комментарии тоже удалятся. Архив сохраняет историю.`)) return;
+    if (await deleteTask(task.id)) { toast.success('Задача удалена'); openTask(null); }
   }
 
   return (
     <>
+      {project && <div className="h-1.5 shrink-0" style={{ background: project.color }} />}
       <header className={cn('flex items-start gap-2 border-b border-line px-5 py-4', recentlyChanged.has(task.id) && 'just-changed')}>
         <div className="min-w-0 flex-1">
           {isAdmin ? (
-            <textarea value={title} rows={1} maxLength={200} aria-label="Title"
+            <textarea value={title} rows={1} maxLength={200} aria-label="Название"
               onChange={(e) => setTitle(e.target.value)}
               onBlur={() => { const v = title.trim(); if (v && v !== task.title) void save({ title: v }); else setTitle(task.title); }}
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); (e.target as HTMLTextAreaElement).blur(); } }}
               className="w-full resize-none rounded-md border border-transparent bg-transparent px-1 -mx-1 text-lg font-bold leading-snug outline-none hover:border-line focus:border-teal [field-sizing:content]" />
           ) : <h2 className="text-lg font-bold leading-snug">{task.title}</h2>}
           <p className="mt-1 text-xs text-ink-faint">
-            Created by {membersById.get(task.created_by)?.name ?? '—'} · {timeAgo(task.created_at)}
-            {task.updated_at !== task.created_at && <> · updated {timeAgo(task.updated_at)}{task.updated_by && ` by ${membersById.get(task.updated_by)?.name.split(' ')[0] ?? '—'}`}</>}
+            Создал(а) {membersById.get(task.created_by)?.name ?? '—'} · {timeAgo(task.created_at)}
+            {task.updated_at !== task.created_at && <> · изменено {timeAgo(task.updated_at)}{task.updated_by && ` (${membersById.get(task.updated_by)?.name.split(' ')[0] ?? '—'})`}</>}
           </p>
         </div>
         {isAdmin && (
           <>
-            <button onClick={archive} className="btn-ghost h-8 w-8 px-0" title="Archive"><Archive className="h-4 w-4" /></button>
-            <button onClick={remove} className="btn-ghost h-8 w-8 px-0 hover:text-burgundy" title="Delete"><Trash2 className="h-4 w-4" /></button>
+            <button onClick={archive} className="btn-ghost h-8 w-8 px-0" title="В архив"><Archive className="h-4 w-4" /></button>
+            <button onClick={remove} className="btn-ghost h-8 w-8 px-0 hover:text-burgundy" title="Удалить"><Trash2 className="h-4 w-4" /></button>
           </>
         )}
-        <button onClick={() => openTask(null)} className="btn-ghost h-8 w-8 px-0" aria-label="Close"><X className="h-4 w-4" /></button>
+        <button onClick={() => openTask(null)} className="btn-ghost h-8 w-8 px-0" aria-label="Закрыть"><X className="h-4 w-4" /></button>
       </header>
+
+      {!task.assignee_id && (
+        <div className="flex flex-wrap items-center gap-3 border-b border-[#efd98a] bg-sun-50 px-5 py-3">
+          <Hand className="h-5 w-5 text-[#b8860b]" />
+          <p className="flex-1 text-sm"><span className="font-semibold">Общая задача.</span> Её может взять любой в команде.</p>
+          <button onClick={() => void claimTask(task.id)} className="btn h-9 bg-sun px-3 text-navy hover:brightness-95">Взять себе</button>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto">
         <dl className="grid grid-cols-[7.5rem_1fr] items-center gap-x-3 gap-y-3 px-5 py-4 text-sm">
-          <dt className="text-ink-muted">Status</dt>
+          <dt className="text-ink-muted">Статус</dt>
           <dd><StatusSelect value={task.status} disabled={!canChangeStatus(task)} onChange={(s) => void save({ status: s })} /></dd>
 
-          <dt className="text-ink-muted">Assignee</dt>
-          <dd>{isAdmin ? (
-            <select className="input h-8 w-auto" value={task.assignee_id} onChange={(e) => void save({ assignee_id: e.target.value })}>
+          <dt className="text-ink-muted">Исполнитель</dt>
+          <dd className="flex flex-wrap items-center gap-2">{isAdmin ? (
+            <select className="input h-8 w-auto" value={task.assignee_id ?? ''} onChange={(e) => void save({ assignee_id: e.target.value || null })}>
+              <option value="">Свободна — в общих задачах</option>
               {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
-          ) : <span className="flex items-center gap-2"><Avatar size="sm" id={task.assignee_id} name={membersById.get(task.assignee_id)?.name ?? '?'} />{membersById.get(task.assignee_id)?.name}</span>}</dd>
+          ) : task.assignee_id ? <span className="flex items-center gap-2"><Avatar size="sm" id={task.assignee_id} name={membersById.get(task.assignee_id)?.name ?? '?'} />{membersById.get(task.assignee_id)?.name}</span>
+            : <FreeBadge />}
+            {!isAdmin && task.assignee_id === me.id && (
+              <button onClick={() => { if (confirm('Вернуть задачу в общие? Её сможет взять кто-то другой.')) void releaseTask(task.id); }}
+                className="btn-ghost h-7 px-2 text-xs"><Undo2 className="h-3.5 w-3.5" />Вернуть в общие</button>
+            )}
+          </dd>
 
-          <dt className="text-ink-muted">Due date</dt>
+          <dt className="text-ink-muted">Срок</dt>
           <dd className="flex items-center gap-2">
             {isAdmin ? (
               <input type="date" className={cn('input h-8 w-auto', overdue && 'border-burgundy/40 text-burgundy')} value={task.due_date}
                 onChange={(e) => e.target.value && void save({ due_date: e.target.value })} />
             ) : <span className={cn('flex items-center gap-1.5', overdue && 'font-semibold text-burgundy')}><Calendar className="h-3.5 w-3.5" />{formatDue(task.due_date)}</span>}
-            {overdue && <span className="rounded-full bg-burgundy-50 px-2 py-0.5 text-xs font-semibold text-burgundy">Overdue</span>}
+            {overdue && <span className="rounded-full bg-burgundy-50 px-2 py-0.5 text-xs font-semibold text-burgundy">Просрочено</span>}
           </dd>
 
-          <dt className="text-ink-muted">Priority</dt>
+          <dt className="text-ink-muted">Приоритет</dt>
           <dd>{isAdmin ? (
             <select className="input h-8 w-auto" value={task.priority} onChange={(e) => void save({ priority: e.target.value as Task['priority'] })}>
               {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
             </select>
           ) : <PriorityMark priority={task.priority} withLabel />}</dd>
 
-          <dt className="text-ink-muted">Project</dt>
+          <dt className="text-ink-muted">Проект</dt>
           <dd>{isAdmin ? (
             <select className="input h-8 w-auto max-w-full" value={task.project_id ?? ''} onChange={(e) => void save({ project_id: e.target.value || null })}>
-              <option value="">No project</option>
+              <option value="">Без проекта</option>
               {projects.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
             </select>
-          ) : project ? <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full" style={{ background: project.color }} />{project.name}</span> : <span className="text-ink-faint">—</span>}</dd>
+          ) : project ? <span className="inline-flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2.5 font-medium" style={{ background: tint(project.color, 0.12) }}><ProjectIcon project={project} size="sm" />{project.name}</span> : <span className="text-ink-faint">—</span>}</dd>
 
           {(isAdmin || task.category_id) && <>
-            <dt className="text-ink-muted">Category</dt>
+            <dt className="text-ink-muted">Категория</dt>
             <dd>{isAdmin ? (
               <select className="input h-8 w-auto" value={task.category_id ?? ''} onChange={(e) => void save({ category_id: e.target.value || null })}>
-                <option value="">None</option>
+                <option value="">Без категории</option>
                 {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             ) : categories.find((c) => c.id === task.category_id)?.name}</dd>
           </>}
 
-          <dt className="self-start pt-1 text-ink-muted">Collaborators</dt>
+          <dt className="self-start pt-1 text-ink-muted">Соисполнители</dt>
           <dd className="flex flex-wrap gap-1.5">
             {isAdmin ? members.filter((m) => m.id !== task.assignee_id).map((m) => {
               const on = collabs.includes(m.id);
@@ -153,13 +170,13 @@ function TaskDetails({ task }: { task: Task }) {
         </dl>
 
         <section className="border-t border-line px-5 py-4">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-faint">Description</h3>
+          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-faint">Описание</h3>
           {isAdmin ? (
-            <textarea rows={3} value={description} placeholder="Add details, links, context…"
+            <textarea rows={3} value={description} placeholder="Подробности, ссылки, контекст…"
               onChange={(e) => setDescription(e.target.value)}
               onBlur={() => { const v = description.trim() || null; if (v !== (task.description ?? null)) void save({ description: v }); }}
               className="input h-auto min-h-[4.5rem] py-2 [field-sizing:content]" />
-          ) : <p className="whitespace-pre-wrap text-sm">{task.description || <span className="text-ink-faint">No description.</span>}</p>}
+          ) : <p className="whitespace-pre-wrap text-sm">{task.description || <span className="text-ink-faint">Описания нет.</span>}</p>}
         </section>
 
         <Checklist task={task} canTick={canChangeStatus(task)} canEdit={isAdmin} />
@@ -217,7 +234,7 @@ function Checklist({ task, canTick, canEdit }: { task: Task; canTick: boolean; c
     <section className="border-t border-line px-5 py-4">
       <div className="mb-2 flex items-center gap-2">
         <CheckSquare className="h-3.5 w-3.5 text-ink-faint" />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-ink-faint">Checklist</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-ink-faint">Чек-лист</h3>
         {items.length > 0 && <span className="text-xs text-ink-muted">{done}/{items.length}</span>}
       </div>
       {items.length > 0 && (
@@ -231,14 +248,14 @@ function Checklist({ task, canTick, canEdit }: { task: Task; canTick: boolean; c
             <input type="checkbox" checked={it.is_done} disabled={!canTick} onChange={() => void toggle(it)}
               className="h-4 w-4 shrink-0 accent-teal" aria-label={it.title} />
             <span className={cn('flex-1 text-sm', it.is_done && 'text-ink-faint line-through')}>{it.title}</span>
-            {canEdit && <button onClick={() => void del(it)} className="opacity-0 group-hover:opacity-100 text-ink-faint hover:text-burgundy" aria-label="Remove item"><X className="h-3.5 w-3.5" /></button>}
+            {canEdit && <button onClick={() => void del(it)} className="opacity-0 group-hover:opacity-100 text-ink-faint hover:text-burgundy" aria-label="Удалить пункт"><X className="h-3.5 w-3.5" /></button>}
           </li>
         ))}
       </ul>
       {canEdit && (
         <form onSubmit={add} className="mt-2 flex gap-2">
-          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={300} placeholder="Add a step…" className="input h-8" />
-          <button className="btn-secondary h-8 px-2.5" disabled={!draft.trim()} aria-label="Add step"><Plus className="h-4 w-4" /></button>
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} maxLength={300} placeholder="Добавить пункт…" className="input h-8" />
+          <button className="btn-secondary h-8 px-2.5" disabled={!draft.trim()} aria-label="Добавить пункт"><Plus className="h-4 w-4" /></button>
         </form>
       )}
     </section>
@@ -310,7 +327,7 @@ function Comments({ task }: { task: Task }) {
     setEditing(null); void load();
   }
   async function del(c: Comment) {
-    if (!confirm('Delete this comment?')) return;
+    if (!confirm('Удалить комментарий?')) return;
     const { error } = await supabase.from('task_comments').delete().eq('id', c.id);
     if (error) return toast.error(friendlyError(error));
     void load();
@@ -320,7 +337,7 @@ function Comments({ task }: { task: Task }) {
     <section className="border-t border-line px-5 py-4">
       <div className="mb-3 flex items-center gap-2">
         <MessageSquare className="h-3.5 w-3.5 text-ink-faint" />
-        <h3 className="text-xs font-bold uppercase tracking-wider text-ink-faint">Comments</h3>
+        <h3 className="text-xs font-bold uppercase tracking-wider text-ink-faint">Комментарии</h3>
         {comments && comments.length > 0 && <span className="text-xs text-ink-muted">{comments.length}</span>}
       </div>
       <ul className="space-y-3">
@@ -331,20 +348,20 @@ function Comments({ task }: { task: Task }) {
             <li key={c.id} className="group flex gap-2.5">
               <Avatar size="sm" id={c.author_id} name={author?.name ?? '?'} />
               <div className="min-w-0 flex-1">
-                <p className="text-xs"><span className="font-semibold">{author?.name ?? 'Former member'}</span>
-                  <span className="text-ink-faint"> · {timeAgo(c.created_at)}{c.edited_at && ' · edited'}</span>
+                <p className="text-xs"><span className="font-semibold">{author?.name ?? 'Бывший участник'}</span>
+                  <span className="text-ink-faint"> · {timeAgo(c.created_at)}{c.edited_at && ' · изменён'}</span>
                   {(mine || isAdmin) && editing?.id !== c.id && (
                     <span className="ml-2 hidden gap-2 text-ink-faint group-hover:inline-flex">
-                      {mine && <button className="hover:text-ink" onClick={() => setEditing({ id: c.id, body: c.body })}>Edit</button>}
-                      <button className="hover:text-burgundy" onClick={() => void del(c)}>Delete</button>
+                      {mine && <button className="hover:text-ink" onClick={() => setEditing({ id: c.id, body: c.body })}>Изменить</button>}
+                      <button className="hover:text-burgundy" onClick={() => void del(c)}>Удалить</button>
                     </span>
                   )}
                 </p>
                 {editing?.id === c.id ? (
                   <div className="mt-1 space-y-1.5">
                     <textarea className="input h-auto py-2" rows={2} value={editing.body} onChange={(e) => setEditing({ ...editing, body: e.target.value })} />
-                    <div className="flex gap-2"><button className="btn-primary h-7 px-2.5 text-xs" onClick={() => void saveEdit()}>Save</button>
-                      <button className="btn-ghost h-7 px-2.5 text-xs" onClick={() => setEditing(null)}>Cancel</button></div>
+                    <div className="flex gap-2"><button className="btn-primary h-7 px-2.5 text-xs" onClick={() => void saveEdit()}>Сохранить</button>
+                      <button className="btn-ghost h-7 px-2.5 text-xs" onClick={() => setEditing(null)}>Отмена</button></div>
                   </div>
                 ) : (
                   <p className="mt-0.5 whitespace-pre-wrap break-words text-sm">{renderMentions(c.body)}</p>
@@ -353,7 +370,7 @@ function Comments({ task }: { task: Task }) {
             </li>
           );
         })}
-        {comments?.length === 0 && <li className="text-sm text-ink-faint">No comments yet.</li>}
+        {comments?.length === 0 && <li className="text-sm text-ink-faint">Комментариев пока нет.</li>}
       </ul>
       <div ref={endRef} />
       <form onSubmit={send} className="relative mt-3">
@@ -367,18 +384,18 @@ function Comments({ task }: { task: Task }) {
           </ul>
         )}
         <div className="flex items-end gap-2">
-          <textarea ref={boxRef} rows={2} value={body} maxLength={5000} placeholder="Write a comment… use @ to mention someone"
+          <textarea ref={boxRef} rows={2} value={body} maxLength={5000} placeholder="Комментарий… через @ можно упомянуть человека"
             onChange={(e) => onType(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && candidates.length > 0) { e.preventDefault(); pickMention(candidates[0].name); return; }
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); void send(); }
             }}
             className="input h-auto py-2" />
-          <button className="btn-primary h-10 w-10 shrink-0 px-0" disabled={busy || !body.trim()} aria-label="Send comment">
+          <button className="btn-primary h-10 w-10 shrink-0 px-0" disabled={busy || !body.trim()} aria-label="Отправить">
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
           </button>
         </div>
-        <p className="mt-1 text-[11px] text-ink-faint">Ctrl/⌘ + Enter to send</p>
+        <p className="mt-1 text-[11px] text-ink-faint">Ctrl/⌘ + Enter — отправить</p>
       </form>
     </section>
   );
@@ -407,11 +424,11 @@ function History({ taskId, supabase }: { taskId: string; supabase: ReturnType<ty
   if (!rows.length) return null;
   return (
     <section className="border-t border-line px-5 py-4 pb-8">
-      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-faint">History</h3>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-ink-faint">История</h3>
       <ol className="space-y-1.5">
         {rows.map((a) => {
-          const d = describeActivity({ ...a, entity_title: null }, membersById);
-          return <li key={a.id} className="text-xs text-ink-muted"><span className="font-semibold text-ink">{d.who}</span> {d.text.replace(/\s+/g, ' ').trim()} <span className="text-ink-faint">· {timeAgo(a.created_at)}</span></li>;
+          const d = describeActivity({ ...a, entity_title: 'задача' }, membersById);
+          return <li key={a.id} className="text-xs text-ink-muted"><span className="font-semibold text-ink">{d.who}</span> {d.text.replace('«задача»', 'задача')} <span className="text-ink-faint">· {timeAgo(a.created_at)}</span></li>;
         })}
       </ol>
     </section>

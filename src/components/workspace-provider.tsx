@@ -6,7 +6,7 @@ import { toast } from 'sonner';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/client';
 import { friendlyError } from '@/lib/task-meta';
-import { TASK_COLUMNS, type Category, type Member, type Project, type Task } from '@/lib/types';
+import { PROJECT_COLUMNS, TASK_COLUMNS, type Category, type Member, type Project, type Task } from '@/lib/types';
 
 export type NewTask = Pick<Task, 'title' | 'assignee_id' | 'status' | 'priority' | 'due_date'> &
   Partial<Pick<Task, 'description' | 'project_id' | 'category_id'>>;
@@ -29,6 +29,8 @@ type Ctx = {
   /** id of a task that just changed through realtime, for a short highlight */
   recentlyChanged: Set<string>;
   canChangeStatus: (t: Task) => boolean;
+  claimTask: (id: string) => Promise<boolean>;
+  releaseTask: (id: string) => Promise<boolean>;
   updateTask: (id: string, patch: Partial<Task>) => Promise<boolean>;
   createTask: (input: NewTask) => Promise<Task | null>;
   deleteTask: (id: string) => Promise<boolean>;
@@ -99,7 +101,7 @@ export function WorkspaceProvider({ initial, children }: { initial: Initial; chi
         .order('due_date').limit(2000),
       supabase.from('task_assignees').select('task_id, user_id').eq('workspace_id', workspaceId),
     ]);
-    if (error) { toast.error(`Couldn’t load tasks: ${friendlyError(error)}`); return; }
+    if (error) { toast.error(`Не удалось загрузить задачи: ${friendlyError(error)}`); return; }
     setTaskMap(new Map((data as Task[]).map((t) => [t.id, t])));
     const m = new Map<string, string[]>();
     for (const c of collabs ?? []) m.set(c.task_id, [...(m.get(c.task_id) ?? []), c.user_id]);
@@ -117,8 +119,8 @@ export function WorkspaceProvider({ initial, children }: { initial: Initial; chi
   }, [supabase, workspaceId]);
 
   const loadProjects = useCallback(async () => {
-    const { data } = await supabase.from('projects').select('id, name, color, status, archived_at')
-      .eq('workspace_id', workspaceId).order('created_at');
+    const { data } = await supabase.from('projects').select(PROJECT_COLUMNS)
+      .eq('workspace_id', workspaceId).order('position').order('created_at');
     if (data) setProjects(data as Project[]);
   }, [supabase, workspaceId]);
 
@@ -195,7 +197,7 @@ export function WorkspaceProvider({ initial, children }: { initial: Initial; chi
   // ── mutations
   const isAdmin = initial.isAdmin;
   const canChangeStatus = useCallback((t: Task) =>
-    isAdmin || t.assignee_id === initial.me.id || (collaborators.get(t.id) ?? []).includes(initial.me.id),
+    isAdmin || (t.assignee_id !== null && (t.assignee_id === initial.me.id || (collaborators.get(t.id) ?? []).includes(initial.me.id))),
   [isAdmin, collaborators, initial.me.id]);
 
   const updateTask = useCallback(async (id: string, patch: Partial<Task>) => {
@@ -218,7 +220,7 @@ export function WorkspaceProvider({ initial, children }: { initial: Initial; chi
       const { data: fresh } = await supabase.from('tasks').select(TASK_COLUMNS).eq('id', id).maybeSingle();
       if (fresh) setTaskMap((prev) => new Map(prev).set(id, fresh as Task));
       else remove(id);
-      toast.warning('Someone changed this task a moment ago. You’re seeing their version — please make your change again.');
+      toast.warning('Эту задачу только что изменил кто-то другой. Показана свежая версия — повторите своё изменение.');
       return false;
     }
     upsert(data as Task);
@@ -263,22 +265,33 @@ export function WorkspaceProvider({ initial, children }: { initial: Initial; chi
     router.push(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }, [router, pathname, searchParams]);
 
+  const claimTask = useCallback(async (id: string) => {
+    const ok = await updateTask(id, { assignee_id: initial.me.id });
+    if (ok) toast.success('Задача ваша — она уже в «Моих задачах»');
+    return ok;
+  }, [updateTask, initial.me.id]);
+  const releaseTask = useCallback(async (id: string) => {
+    const ok = await updateTask(id, { assignee_id: null });
+    if (ok) toast.success('Задача вернулась в общие');
+    return ok;
+  }, [updateTask]);
+
   const value = useMemo<Ctx>(() => {
     const active = members.filter((m) => m.isActive).sort((a, b) => a.name.localeCompare(b.name));
     return {
       me: initial.me, isAdmin, workspaceId,
       members: active,
       membersById: new Map(members.map((m) => [m.id, m])),
-      projects: projects.filter((p) => !p.archived_at),
+      projects: projects.filter((p) => !p.archived_at).sort((a, b) => a.position - b.position),
       projectsById: new Map(projects.map((p) => [p.id, p])),
       categories: initial.categories,
       tasks: [...taskMap.values()],
       tasksLoaded, collaborators, connection, recentlyChanged,
-      canChangeStatus, updateTask, createTask, deleteTask, setCollaborators, openTask,
+      canChangeStatus, claimTask, releaseTask, updateTask, createTask, deleteTask, setCollaborators, openTask,
       openCreate: (d) => setCreateDefaults(d ?? {}), createDefaults, closeCreate: () => setCreateDefaults(null),
       refresh,
     };
-  }, [members, projects, taskMap, tasksLoaded, collaborators, connection, recentlyChanged, canChangeStatus,
+  }, [members, projects, taskMap, tasksLoaded, collaborators, connection, recentlyChanged, canChangeStatus, claimTask, releaseTask,
       updateTask, createTask, deleteTask, setCollaborators, openTask, createDefaults, refresh, initial, isAdmin, workspaceId]);
 
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;

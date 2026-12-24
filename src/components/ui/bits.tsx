@@ -28,7 +28,7 @@ export function StatusPill({ status, className }: { status: TaskStatus; classNam
 export function PriorityMark({ priority, withLabel }: { priority: TaskPriority; withLabel?: boolean }) {
   const m = priorityMeta(priority);
   return (
-    <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted" title={`${m.label} priority`}>
+    <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted" title={`Приоритет: ${m.label.toLowerCase()}`}>
       <span className="flex items-end gap-[2px]" aria-hidden>
         {[1, 2, 3].map((i) => (
           <span key={i} className={cn('w-[3px] rounded-sm', i === 1 ? 'h-1.5' : i === 2 ? 'h-2.5' : 'h-3.5',
@@ -98,7 +98,7 @@ export function Modal({ open, onClose, title, children, wide }: {
           wide ? 'sm:max-w-2xl' : 'sm:max-w-lg')}>
         <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-white px-5 py-3.5">
           <h2 className="text-base font-bold">{title}</h2>
-          <button onClick={onClose} className="btn-ghost h-8 w-8 px-0" aria-label="Close"><X className="h-4 w-4" /></button>
+          <button onClick={onClose} className="btn-ghost h-8 w-8 px-0" aria-label="Закрыть"><X className="h-4 w-4" /></button>
         </div>
         {children}
       </div>
@@ -118,4 +118,14 @@ export function EmptyState({ title, hint, action }: { title: string; hint?: stri
 
 export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded-md bg-line/60', className)} />;
+}
+
+/** Marks a task that sits in the shared pool (no one has taken it yet). */
+export function FreeBadge({ className }: { className?: string }) {
+  return <span className={cn('inline-flex items-center whitespace-nowrap rounded-full border border-dashed border-[#d9a514] bg-sun-50 px-2 py-0.5 text-[11px] font-bold text-[#8a6a10]', className)}>Свободна</span>;
+}
+
+/** Assignee avatar, or the "free" badge for pool tasks. */
+export function AssigneeMark({ id, name, size = 'sm', className }: { id: string | null; name?: string; size?: 'sm' | 'md'; className?: string }) {
+  return id ? <Avatar size={size} id={id} name={name ?? '?'} className={className} /> : <FreeBadge className={className} />;
 }

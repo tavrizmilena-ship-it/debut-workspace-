@@ -4,21 +4,21 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Bell, CheckCheck, Plus, WifiOff } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { useWorkspace } from '@/components/workspace-provider';
-import { timeAgo } from '@/lib/task-meta';
+import { timeAgo, todayLong } from '@/lib/task-meta';
 import type { Notification } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
 export function Topbar({ title, children }: { title: string; children?: React.ReactNode }) {
   const { isAdmin, openCreate, connection } = useWorkspace();
-  const today = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+  const today = todayLong();
   return (
     <div className="sticky top-14 z-20 border-b border-line bg-paper/90 backdrop-blur lg:top-0">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 sm:px-8">
         <h1 className="truncate text-lg font-bold tracking-tight">{title}</h1>
         <span className="hidden text-sm text-ink-faint md:inline">{today}</span>
         {connection === 'offline' && (
-          <span className="flex items-center gap-1 rounded-full bg-burgundy-50 px-2 py-0.5 text-xs font-semibold text-burgundy" title="Reconnecting…">
-            <WifiOff className="h-3 w-3" /> Offline
+          <span className="flex items-center gap-1 rounded-full bg-burgundy-50 px-2 py-0.5 text-xs font-semibold text-burgundy" title="Переподключаемся…">
+            <WifiOff className="h-3 w-3" /> Нет связи
           </span>
         )}
         <div className="ml-auto flex items-center gap-2">
@@ -26,7 +26,7 @@ export function Topbar({ title, children }: { title: string; children?: React.Re
           <NotificationsBell />
           {isAdmin && (
             <button onClick={() => openCreate()} className="btn-primary h-9 px-3">
-              <Plus className="h-4 w-4" /><span className="hidden sm:inline">New task</span>
+              <Plus className="h-4 w-4" /><span className="hidden sm:inline">Новая задача</span>
             </button>
           )}
         </div>
@@ -76,19 +76,19 @@ function NotificationsBell() {
 
   return (
     <div ref={ref} className="relative">
-      <button onClick={() => setOpen((o) => !o)} className="btn-ghost relative h-9 w-9 px-0" aria-label={`Notifications${unread ? `, ${unread} unread` : ''}`}>
+      <button onClick={() => setOpen((o) => !o)} className="btn-ghost relative h-9 w-9 px-0" aria-label={`Уведомления${unread ? `, непрочитанных: ${unread}` : ''}`}>
         <Bell className="h-[18px] w-[18px]" />
         {unread > 0 && <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-burgundy px-1 text-[10px] font-bold text-white">{unread > 9 ? '9+' : unread}</span>}
       </button>
       {open && (
         <div className="absolute right-0 top-full z-30 mt-2 w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line bg-white shadow-xl">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <span className="text-sm font-bold">Notifications</span>
+            <span className="text-sm font-bold">Уведомления</span>
             {unread > 0 && <button onClick={() => void markRead(items.filter((n) => !n.read_at).map((n) => n.id))}
-              className="flex items-center gap-1 text-xs font-semibold text-teal hover:underline"><CheckCheck className="h-3.5 w-3.5" />Mark all read</button>}
+              className="flex items-center gap-1 text-xs font-semibold text-teal hover:underline"><CheckCheck className="h-3.5 w-3.5" />Прочитать все</button>}
           </div>
           <ul className="max-h-96 overflow-y-auto py-1">
-            {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-faint">You’re all caught up.</li>}
+            {items.length === 0 && <li className="px-4 py-8 text-center text-sm text-ink-faint">Новых уведомлений нет.</li>}
             {items.map((n) => (
               <li key={n.id}>
                 <button onClick={() => { void markRead([n.id]); setOpen(false); if (n.entity_type === 'task') openTask(n.entity_id); }}

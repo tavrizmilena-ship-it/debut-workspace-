@@ -33,9 +33,9 @@ export default async function TeamPage() {
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8 sm:px-8">
-      <h1 className="text-2xl font-bold tracking-tight">Team</h1>
+      <h1 className="text-2xl font-bold tracking-tight">Команда и доступ</h1>
       <p className="mt-1 text-sm text-ink-muted">
-        Add people by name and send them their personal code. It keeps working until you revoke it or issue a new one.
+        Добавьте человека по имени и отправьте ему личный код. Код работает, пока вы не закроете доступ или не выдадите новый.
       </p>
       <TeamManager initialRows={rows} currentUserId={ctx.userId} />
     </div>

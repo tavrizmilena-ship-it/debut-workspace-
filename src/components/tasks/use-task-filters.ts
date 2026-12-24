@@ -45,7 +45,7 @@ export function applyFilters(tasks: Task[], f: Filters, collaborators?: Map<stri
   const q = f.q.trim().toLowerCase();
   return tasks.filter((t) => {
     if (q && !t.title.toLowerCase().includes(q)) return false;
-    if (f.assignee && t.assignee_id !== f.assignee && !(collaborators?.get(t.id) ?? []).includes(f.assignee)) return false;
+    if (f.assignee === 'free' ? t.assignee_id : f.assignee && t.assignee_id !== f.assignee && !(collaborators?.get(t.id) ?? []).includes(f.assignee)) return false;
     if (f.status === 'open' ? t.status === 'done' : f.status && t.status !== f.status) return false;
     if (f.priority && t.priority !== f.priority) return false;
     if (f.project && (f.project === 'none' ? t.project_id : t.project_id !== f.project)) return false;
@@ -67,7 +67,7 @@ export function useSorted(tasks: Task[], sort: SortKey, dir: 'asc' | 'desc', mem
       switch (sort) {
         case 'status': return STATUS_ORDER.indexOf(t.status);
         case 'priority': return priorityMeta(t.priority).rank;
-        case 'assignee': return membersById.get(t.assignee_id)?.name.toLowerCase() ?? '';
+        case 'assignee': return t.assignee_id ? membersById.get(t.assignee_id)?.name.toLowerCase() ?? '' : '\uffff';
         case 'created': return t.created_at;
         default: return t.due_date;
       }

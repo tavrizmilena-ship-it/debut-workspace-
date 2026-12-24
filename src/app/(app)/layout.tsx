@@ -7,7 +7,7 @@ import { AuthShell } from '@/components/brand';
 import { WorkspaceProvider } from '@/components/workspace-provider';
 import { TaskDrawer } from '@/components/tasks/task-drawer';
 import { TaskCreateDialog } from '@/components/tasks/task-create-dialog';
-import type { Category, Member, Project } from '@/lib/types';
+import { PROJECT_COLUMNS, type Category, type Member, type Project } from '@/lib/types';
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const supabase = createClient();
@@ -17,11 +17,11 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getContext();
   if (!ctx) {
     return (
-      <AuthShell subtitle="Ask Milena or Kristina if you think this is a mistake.">
-        <h1 className="text-lg font-bold">No access</h1>
-        <p className="mt-1 text-sm text-ink-muted">This account is not an active member of the workspace.</p>
+      <AuthShell subtitle="Если это ошибка, напишите Милене или Кристине.">
+        <h1 className="text-lg font-bold">Нет доступа</h1>
+        <p className="mt-1 text-sm text-ink-muted">Этот аккаунт больше не входит в команду.</p>
         <form action="/api/auth/signout" method="post" className="mt-5">
-          <button className="btn-secondary w-full">Sign out</button>
+          <button className="btn-secondary w-full">Выйти</button>
         </form>
       </AuthShell>
     );
@@ -31,7 +31,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     supabase.rpc('has_admin_role', { ws: ctx.workspaceId }),
     supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
     supabase.from('workspace_members').select('user_id, role, is_active, profiles!inner(full_name)').eq('workspace_id', ctx.workspaceId),
-    supabase.from('projects').select('id, name, color, status, archived_at').eq('workspace_id', ctx.workspaceId).order('created_at'),
+    supabase.from('projects').select(PROJECT_COLUMNS).eq('workspace_id', ctx.workspaceId).order('position').order('created_at'),
     supabase.from('categories').select('id, name, color').eq('workspace_id', ctx.workspaceId).order('name'),
   ]);
   // Admins must finish two-step verification before using the app.

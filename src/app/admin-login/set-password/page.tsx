@@ -23,8 +23,8 @@ export default function SetPasswordPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (password.length < 10) return setError('Use at least 10 characters.');
-    if (password !== repeat) return setError('The passwords don’t match.');
+    if (password.length < 10) return setError('Минимум 10 символов.');
+    if (password !== repeat) return setError('Пароли не совпадают.');
     setBusy(true);
     setError(null);
     const { error: updateError } = await supabase.auth.updateUser({ password });
@@ -38,30 +38,30 @@ export default function SetPasswordPage() {
   }
 
   return (
-    <AuthShell subtitle="Next you’ll connect an authenticator app.">
+    <AuthShell subtitle="Дальше подключим приложение-аутентификатор.">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-5 w-5 text-teal" />
-        <h1 className="text-lg font-bold">Set your password</h1>
+        <h1 className="text-lg font-bold">Придумайте пароль</h1>
       </div>
       {email === null ? (
         <Loader2 className="mx-auto mt-6 h-5 w-5 animate-spin text-ink-muted" />
       ) : (
         <form onSubmit={save} className="mt-5 space-y-4">
-          <p className="text-sm text-ink-muted">For <span className="font-semibold text-ink">{email}</span></p>
+          <p className="text-sm text-ink-muted">Для <span className="font-semibold text-ink">{email}</span></p>
           <input type="email" value={email} autoComplete="username" readOnly hidden />
           <div>
-            <label htmlFor="pw" className="label">New password</label>
+            <label htmlFor="pw" className="label">Новый пароль</label>
             <input id="pw" type="password" className="input" autoComplete="new-password" minLength={10}
               value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
           <div>
-            <label htmlFor="pw2" className="label">Repeat password</label>
+            <label htmlFor="pw2" className="label">Повторите пароль</label>
             <input id="pw2" type="password" className="input" autoComplete="new-password"
               value={repeat} onChange={(e) => setRepeat(e.target.value)} required />
           </div>
           {error && <p role="alert" className="text-sm text-burgundy">{error}</p>}
           <button className="btn-primary w-full h-10" disabled={busy}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Save password
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Сохранить пароль
           </button>
         </form>
       )}

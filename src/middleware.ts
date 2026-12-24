@@ -29,7 +29,7 @@ export async function middleware(request: NextRequest) {
 
   if (!user && !isPublic) {
     if (path.startsWith('/api/')) {
-      return NextResponse.json({ error: 'Not signed in' }, { status: 401 });
+      return NextResponse.json({ error: 'Нужно войти' }, { status: 401 });
     }
     const url = request.nextUrl.clone();
     url.pathname = '/join';

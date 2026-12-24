@@ -10,7 +10,7 @@ export async function POST(_req: Request, { params }: { params: { userId: string
   const ctx = await requireAdmin();
   if (ctx instanceof NextResponse) return ctx;
   if (params.userId === ctx.userId) {
-    return NextResponse.json({ error: 'You cannot revoke your own access.' }, { status: 400 });
+    return NextResponse.json({ error: 'Нельзя закрыть доступ самой себе.' }, { status: 400 });
   }
   const admin = createAdminClient();
 
@@ -21,10 +21,10 @@ export async function POST(_req: Request, { params }: { params: { userId: string
     .eq('user_id', params.userId)
     .select('user_id');
   if (error) {
-    const msg = error.message.includes('at least one admin') ? 'A workspace needs at least one admin.' : 'Could not revoke access.';
+    const msg = error.message.includes('at least one admin') ? 'Должен остаться хотя бы один админ.' : 'Не получилось закрыть доступ.';
     return NextResponse.json({ error: msg }, { status: 400 });
   }
-  if (!updated?.length) return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
+  if (!updated?.length) return NextResponse.json({ error: 'Человек не найден.' }, { status: 404 });
 
   await admin.from('access_codes').update({ revoked_at: new Date().toISOString() })
     .eq('user_id', params.userId).is('revoked_at', null);
@@ -32,7 +32,7 @@ export async function POST(_req: Request, { params }: { params: { userId: string
   const { error: banError } = await admin.auth.admin.updateUserById(params.userId, { ban_duration: '876000h' });
   if (banError) {
     console.error('ban failed', banError);
-    return NextResponse.json({ ok: true, warning: 'Access to data is removed, but sign-in could not be blocked. Try again.' });
+    return NextResponse.json({ ok: true, warning: 'Доступ к данным закрыт, но вход заблокировать не получилось. Попробуйте ещё раз.' });
   }
   return NextResponse.json({ ok: true });
 }

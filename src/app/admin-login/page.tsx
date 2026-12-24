@@ -63,7 +63,7 @@ export default function AdminLoginPage() {
     const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
     setPassword('');
     if (signInError) {
-      setError(signInError.message === 'Invalid login credentials' ? 'Email or password is incorrect.' : signInError.message);
+      setError(signInError.message === 'Invalid login credentials' ? 'Неверная почта или пароль.' : signInError.message);
       setBusy(false);
       return;
     }
@@ -78,7 +78,7 @@ export default function AdminLoginPage() {
     setError(null);
     const { error: verifyError } = await supabase.auth.mfa.challengeAndVerify({ factorId, code: otp.replace(/\s/g, '') });
     if (verifyError) {
-      setError('That code did not match. Check the time on your phone and try the newest code.');
+      setError('Код не подошёл. Проверьте время на телефоне и введите самый свежий код.');
       setOtp('');
       setBusy(false);
       return;
@@ -87,7 +87,7 @@ export default function AdminLoginPage() {
   }
 
   async function forgot() {
-    if (!email) return setError('Enter your email first, then press “Forgot password”.');
+    if (!email) return setError('Сначала введите почту, потом нажмите «Забыли пароль».');
     setBusy(true);
     setError(null);
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
@@ -95,7 +95,7 @@ export default function AdminLoginPage() {
     });
     setBusy(false);
     setError(resetError ? resetError.message : null);
-    if (!resetError) setInfo('If this is an admin email, a link to set a new password is on its way.');
+    if (!resetError) setInfo('Если это почта админа, ссылка для нового пароля уже отправлена.');
   }
 
   async function signOut() {
@@ -105,10 +105,10 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <AuthShell subtitle="Admin accounts use a password and an authenticator app.">
+    <AuthShell subtitle="Админы входят по паролю и коду из приложения-аутентификатора.">
       <div className="flex items-center gap-2">
         <ShieldCheck className="h-5 w-5 text-teal" />
-        <h1 className="text-lg font-bold">Admin sign-in</h1>
+        <h1 className="text-lg font-bold">Вход для админов</h1>
       </div>
 
       {step === 'loading' && <Loader2 className="mx-auto mt-6 h-5 w-5 animate-spin text-ink-muted" />}
@@ -116,22 +116,22 @@ export default function AdminLoginPage() {
       {step === 'password' && (
         <form onSubmit={signIn} className="mt-5 space-y-4">
           <div>
-            <label htmlFor="email" className="label">Email</label>
+            <label htmlFor="email" className="label">Почта</label>
             <input id="email" type="email" className="input" autoComplete="username" value={email}
               onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div>
-            <label htmlFor="password" className="label">Password</label>
+            <label htmlFor="password" className="label">Пароль</label>
             <input id="password" type="password" className="input" autoComplete="current-password" value={password}
               onChange={(e) => setPassword(e.target.value)} required />
           </div>
           {error && <p role="alert" className="text-sm text-burgundy">{error}</p>}
           {info && <p className="text-sm text-teal">{info}</p>}
           <button className="btn-primary w-full h-10" disabled={busy}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Continue
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Продолжить
           </button>
           <button type="button" onClick={forgot} disabled={busy} className="btn-ghost w-full text-xs">
-            Forgot password / first time here
+            Забыли пароль / первый вход
           </button>
         </form>
       )}
@@ -141,37 +141,37 @@ export default function AdminLoginPage() {
           {step === 'enroll' ? (
             <>
               <p className="text-sm text-ink-muted">
-                Set up two-step verification once. Scan this with Google Authenticator, 1Password or a similar app.
+                Один раз настройте вход в два шага: отсканируйте QR-код в Google Authenticator, 1Password или похожем приложении.
               </p>
               {qr && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={qr} alt="Authenticator QR code" className="mx-auto h-44 w-44 rounded-lg border border-line bg-white p-2" />
+                <img src={qr} alt="QR-код для приложения-аутентификатора" className="mx-auto h-44 w-44 rounded-lg border border-line bg-white p-2" />
               )}
               {secret && (
                 <p className="text-center text-xs text-ink-muted">
-                  Can’t scan? Enter this key: <span className="font-mono break-all text-ink">{secret}</span>
+                  Не сканируется? Введите ключ: <span className="font-mono break-all text-ink">{secret}</span>
                 </p>
               )}
             </>
           ) : (
-            <p className="text-sm text-ink-muted">Enter the 6-digit code from your authenticator app.</p>
+            <p className="text-sm text-ink-muted">Введите 6-значный код из приложения-аутентификатора.</p>
           )}
           <div>
-            <label htmlFor="otp" className="label">Verification code</label>
+            <label htmlFor="otp" className="label">Код подтверждения</label>
             <input id="otp" inputMode="numeric" autoComplete="one-time-code" maxLength={7}
               className="input text-center font-mono text-lg tracking-[0.4em]" value={otp}
               onChange={(e) => setOtp(e.target.value)} required />
           </div>
           {error && <p role="alert" className="text-sm text-burgundy">{error}</p>}
           <button className="btn-primary w-full h-10" disabled={busy || otp.replace(/\s/g, '').length !== 6}>
-            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Verify
+            {busy && <Loader2 className="h-4 w-4 animate-spin" />} Подтвердить
           </button>
-          <button type="button" onClick={signOut} className="btn-ghost w-full">Use a different account</button>
+          <button type="button" onClick={signOut} className="btn-ghost w-full">Другой аккаунт</button>
         </form>
       )}
 
       <div className="mt-6 border-t border-line pt-4 text-center">
-        <Link href="/join" className="text-xs font-semibold text-ink-muted hover:text-navy">Team member? Use your code</Link>
+        <Link href="/join" className="text-xs font-semibold text-ink-muted hover:text-navy">Вы из команды? Вход по коду</Link>
       </div>
     </AuthShell>
   );

@@ -11,7 +11,7 @@ export type Task = {
   status: TaskStatus;
   priority: TaskPriority;
   due_date: string; // YYYY-MM-DD
-  assignee_id: string;
+  assignee_id: string | null; // null = in the shared pool, anyone can take it
   created_by: string;
   updated_by: string | null;
   completed_at: string | null;
@@ -23,7 +23,11 @@ export type Task = {
 };
 
 export type Member = { id: string; name: string; role: 'admin' | 'member'; isActive: boolean };
-export type Project = { id: string; name: string; color: string; status: string; archived_at: string | null };
+export type Project = {
+  id: string; name: string; color: string; icon: string; position: number; description: string | null;
+  status: string; archived_at: string | null;
+};
+export const PROJECT_COLUMNS = 'id, name, color, icon, position, description, status, archived_at';
 export type Category = { id: string; name: string; color: string };
 
 export type ChecklistItem = { id: string; task_id: string; title: string; is_done: boolean; position: number };

@@ -7,6 +7,7 @@ import { Topbar } from '@/components/topbar';
 import { useWorkspace } from '@/components/workspace-provider';
 import { EmptyState, PriorityMark, Skeleton, StatusSelect } from '@/components/ui/bits';
 import { formatDue, isOverdue, priorityMeta, todayISO } from '@/lib/task-meta';
+import { ProjectIcon } from '@/lib/project-icons';
 import type { Task } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -35,16 +36,16 @@ export function MyTasksScreen() {
 
   return (
     <>
-      <Topbar title="My Tasks" />
+      <Topbar title="Мои задачи" />
       <div className="mx-auto max-w-4xl px-4 py-5 sm:px-8">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <p className="text-sm text-ink-muted">
-            {tasksLoaded ? <><span className="font-semibold text-ink">{groups.active}</span> active · <span className={cn(groups.overdue.length && 'font-semibold text-burgundy')}>{groups.overdue.length} overdue</span> · {groups.today.length} due today</> : 'Loading…'}
+            {tasksLoaded ? <>В работе: <span className="font-semibold text-ink">{groups.active}</span> · <span className={cn(groups.overdue.length && 'font-semibold text-burgundy')}>просрочено: {groups.overdue.length}</span> · на сегодня: {groups.today.length}</> : 'Загрузка…'}
           </p>
           <div className="ml-auto flex rounded-lg border border-line bg-white p-0.5 text-xs font-semibold">
             {(['due', 'priority'] as const).map((s) => (
               <button key={s} onClick={() => setSort(s)} className={cn('h-7 rounded-md px-2.5', sort === s ? 'bg-navy text-white' : 'text-ink-muted hover:text-ink')}>
-                {s === 'due' ? 'By deadline' : 'By priority'}
+                {s === 'due' ? 'По сроку' : 'По приоритету'}
               </button>
             ))}
           </div>
@@ -53,24 +54,25 @@ export function MyTasksScreen() {
         {!tasksLoaded ? (
           <div className="space-y-2">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-14" />)}</div>
         ) : groups.active === 0 && groups.done.length === 0 ? (
-          <EmptyState title="Nothing assigned to you yet." hint="New tasks appear here the moment they’re assigned — no need to refresh." />
+          <EmptyState title="У вас пока нет задач." hint="Новые задачи появятся здесь сами, обновлять страницу не нужно. А пока можно заглянуть в «Общие задачи»."
+            action={<Link href="/pool" className="btn h-9 bg-sun px-3 text-navy">Общие задачи</Link>} />
         ) : (
           <div className="space-y-6">
-            <Group title="Overdue" tone="danger" tasks={groups.overdue} />
-            <Group title="Due today" tasks={groups.today} />
-            <Group title="Upcoming" tasks={groups.upcoming} />
-            {groups.active === 0 && <EmptyState title="All done. Nice work!" hint="Nothing open right now." />}
+            <Group title="Просрочено" tone="danger" tasks={groups.overdue} />
+            <Group title="Сегодня" tasks={groups.today} />
+            <Group title="Впереди" tasks={groups.upcoming} />
+            {groups.active === 0 && <EmptyState title="Всё сделано, отличная работа!" hint="Открытых задач нет." />}
             {groups.done.length > 0 && (
               <section>
                 <button onClick={() => setShowDone((v) => !v)} className="mb-2 flex items-center gap-1.5 px-1 text-xs font-bold uppercase tracking-wider text-ink-muted hover:text-ink">
-                  <ChevronDown className={cn('h-3.5 w-3.5 transition', !showDone && '-rotate-90')} />Completed <span className="font-normal text-ink-faint">{groups.done.length}</span>
+                  <ChevronDown className={cn('h-3.5 w-3.5 transition', !showDone && '-rotate-90')} />Готово <span className="font-normal text-ink-faint">{groups.done.length}</span>
                 </button>
                 {showDone && <Rows tasks={groups.done.slice(0, 50)} />}
               </section>
             )}
           </div>
         )}
-        <p className="mt-8 text-center text-xs text-ink-faint">See what the rest of the team is doing in <Link href="/tasks" className="font-semibold hover:text-navy">All Tasks</Link>.</p>
+        <p className="mt-8 text-center text-xs text-ink-faint">Чем занята остальная команда — во <Link href="/tasks" className="font-semibold hover:text-navy">всех задачах</Link>.</p>
       </div>
     </>
   );
@@ -100,7 +102,7 @@ function Rows({ tasks }: { tasks: Task[] }) {
             className={cn('flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-3 hover:bg-paper', recentlyChanged.has(t.id) && 'just-changed')}>
             <div className="min-w-0 flex-1 basis-56">
               <p className={cn('truncate text-sm font-medium', t.status === 'done' && 'text-ink-muted line-through decoration-ink-faint')}>{t.title}</p>
-              {p && <p className="mt-0.5 flex items-center gap-1.5 text-xs text-ink-muted"><span className="h-1.5 w-1.5 rounded-full" style={{ background: p.color }} />{p.name}</p>}
+              {p && <p className="mt-1 flex items-center gap-1.5 text-xs text-ink-muted"><ProjectIcon project={p} size="sm" />{p.name}</p>}
             </div>
             <PriorityMark priority={t.priority} />
             <span className={cn('w-20 text-xs', overdue ? 'font-semibold text-burgundy' : 'text-ink-muted')}>{formatDue(t.due_date)}</span>
