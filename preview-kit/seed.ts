@@ -4,12 +4,13 @@ type Row = Record<string, any>;
 
 export const PEOPLE = [
   { id: 'u-milena',   name: 'Милена',   role: 'admin' },
-  { id: 'u-kristina', name: 'Кристина', role: 'admin' },
+  { id: 'u-kristina', name: 'Тина',     role: 'admin' },
   { id: 'u-dana',     name: 'Дана',     role: 'member' },
   { id: 'u-salma',    name: 'Сальма',   role: 'member' },
   { id: 'u-kris',     name: 'Крис',     role: 'member' },
   { id: 'u-stella',   name: 'Стелла',   role: 'member' },
-  { id: 'u-jasmin',   name: 'Ясмин',    role: 'member' },
+  { id: 'u-karina',   name: 'Карина',   role: 'member' },
+  { id: 'u-jasmin',   name: 'Жасмин',   role: 'member' },
 ] as const;
 
 export const PROJECTS = [
@@ -58,6 +59,8 @@ const T: [string, string, string | null, string, string, number, string, string[
   ['Смонтировать короткое видео с прошлого клуба',    'p-open',    null,       'todo',        'medium', 4, 'u-milena'],
   ['Коллаборация с книжным клубом: созвон',           'p-collab',  'u-salma',  'todo',        'low',    7, 'u-milena'],
   ['Материалы для группового занятия по сериалам',    'p-group',   'u-stella', 'done',        'low',    -4, 'u-milena'],
+  ['Напоминание об оплате участникам клуба',          'p-club',    'u-karina', 'in_progress', 'medium', 1, 'u-kristina'],
+  ['Список гостей для офлайн-встречи',                'p-offline', 'u-karina', 'todo',        'low',    9, 'u-milena'],
 ];
 
 export function seed(): Record<string, Row[]> {
@@ -102,7 +105,7 @@ export function seed(): Record<string, Row[]> {
     { user_id: 'u-dana', type: 'task_pool', title: 'Новая общая задача: «Подобрать 3 темы для первых дебатов» — можно взять', entity_id: 't-7', h: 5 },
     { user_id: 'u-kris', type: 'mention', title: 'Сальма упоминает вас в «Holiday Talks: вопросы для пятничного клуба»', entity_id: 't-1', h: 6 },
     { user_id: 'u-milena', type: 'task_status', title: '«Holiday Talks: вопросы для пятничного клуба» → В работе (Сальма)', entity_id: 't-1', h: 1.2 },
-    { user_id: 'u-kristina', type: 'task_status', title: '«Анонс следующего разговорного клуба» → На проверке (Ясмин)', entity_id: 't-3', h: 3 },
+    { user_id: 'u-kristina', type: 'task_status', title: '«Анонс следующего разговорного клуба» → На проверке (Жасмин)', entity_id: 't-3', h: 3 },
   ].map((n, i) => ({ id: `n-${i}`, workspace_id: 'ws', actor_id: null, entity_type: 'task', read_at: null, created_at: ago(n.h), ...n }));
 
   return {
