@@ -40,7 +40,14 @@ export default function ConfirmPage() {
       } else {
         failed = 'Ссылка неполная';
       }
-      if (failed) return setError(failed);
+      if (failed) {
+        // Supabase answers in English; show people what to do instead.
+        if (/code verifier|both auth code and code verifier/i.test(failed)) {
+          return setError('Ссылка открылась в другом браузере, чем тот, где вы её запрашивали. Запросите новую и откройте письмо в том же браузере');
+        }
+        if (/expired|invalid/i.test(failed)) return setError('Ссылка устарела или уже использована');
+        return setError(failed);
+      }
       window.history.replaceState(null, '', url.pathname);
       window.location.replace('/admin-login/set-password');
     })();
