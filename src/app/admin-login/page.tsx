@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Loader2, ShieldCheck } from 'lucide-react';
 import { AuthShell } from '@/components/brand';
 import { createClient } from '@/lib/supabase/client';
+import { createClient as createPlainClient } from '@supabase/supabase-js';
 
 type Step = 'loading' | 'password' | 'verify' | 'enroll';
 
@@ -90,11 +91,16 @@ export default function AdminLoginPage() {
     if (!email) return setError('Сначала введите почту, потом нажмите «Забыли пароль».');
     setBusy(true);
     setError(null);
-    const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+    // A separate client without PKCE: the emailed link then carries its own one-time session
+    // (in the #fragment), so it works in any browser or mail app — not only the one that asked.
+    const linkClient = createPlainClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, {
+      auth: { flowType: 'implicit', persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    const { error: resetError } = await linkClient.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/auth/confirm`,
     });
     setBusy(false);
-    setError(resetError ? resetError.message : null);
+    setError(resetError ? (/rate|security purposes|seconds/i.test(resetError.message) ? 'Письмо уже отправлено недавно. Подождите минуту и попробуйте снова.' : resetError.message) : null);
     if (!resetError) setInfo('Если это почта админа, ссылка для нового пароля уже отправлена.');
   }
 
