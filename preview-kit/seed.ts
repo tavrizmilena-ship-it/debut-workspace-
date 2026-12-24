@@ -21,6 +21,7 @@ export const PROJECTS = [
   { id: 'p-debate',  name: 'Дебаты',            color: '#5B4B8A', icon: 'swords',    description: 'Формат дебатов на английском' },
   { id: 'p-offline', name: 'Офлайн-встречи',    color: '#203D57', icon: 'map-pin',   description: 'Живые встречи и мероприятия' },
   { id: 'p-group',   name: 'Групповые занятия', color: '#0E7490', icon: 'users',     description: 'Групповые занятия и интенсивы' },
+  { id: 'p-content', name: 'Контент',           color: '#B4436C', icon: 'pen',       description: 'Посты, рилсы, карусели, тексты и съёмки' },
 ];
 
 export const CATEGORIES = [
@@ -47,7 +48,7 @@ const T: [string, string, string | null, string, string, number, string, string[
   ['Обложка для январских выпусков',                  'p-podcast', null,       'todo',        'low',    9, 'u-milena'],
   ['Подобрать 3 темы для первых дебатов',             'p-debate',  null,       'todo',        'medium', 6, 'u-kristina'],
   ['Правила и тайминг формата дебатов',               'p-debate',  'u-kristina','in_progress','medium', 8, 'u-milena'],
-  ['Рилс «3 фразы для small talk»',                   'p-open',    'u-jasmin', 'done',        'medium', -2, 'u-kristina'],
+  ['Рилс «3 фразы для small talk»',                   'p-content',    'u-jasmin', 'done',        'medium', -2, 'u-kristina'],
   ['Ответить участникам, которые спрашивали про паузу','p-club',   'u-dana',   'todo',        'medium', -1, 'u-milena'],
   ['Threads: серия «совет недели»',                   'p-open',    null,       'todo',        'low',    12, 'u-kristina'],
   ['Предложение о партнёрстве для кофейни',           'p-collab',  'u-kristina','review',     'medium', 6, 'u-milena'],
@@ -55,11 +56,12 @@ const T: [string, string, string | null, string, string, number, string, string[
   ['Бюджет офлайн-встречи',                           'p-offline', 'u-milena', 'todo',        'high',   12, 'u-kristina'],
   ['Расписание групповых занятий на январь',          'p-group',   'u-milena', 'in_progress', 'medium', 2, 'u-kristina'],
   ['Приветствие для новых участников клуба',          'p-club',    'u-dana',   'done',        'high',   -3, 'u-kristina'],
-  ['Карусель «English is a tool»',                    'p-open',    'u-jasmin', 'in_progress', 'medium', -3, 'u-kristina'],
-  ['Смонтировать короткое видео с прошлого клуба',    'p-open',    null,       'todo',        'medium', 4, 'u-milena'],
+  ['Карусель «English is a tool»',                    'p-content',    'u-jasmin', 'in_progress', 'medium', -3, 'u-kristina'],
+  ['Смонтировать короткое видео с прошлого клуба',    'p-content',    null,       'todo',        'medium', 4, 'u-milena'],
   ['Коллаборация с книжным клубом: созвон',           'p-collab',  'u-salma',  'todo',        'low',    7, 'u-milena'],
   ['Материалы для группового занятия по сериалам',    'p-group',   'u-stella', 'done',        'low',    -4, 'u-milena'],
   ['Напоминание об оплате участникам клуба',          'p-club',    'u-karina', 'in_progress', 'medium', 1, 'u-kristina'],
+  ['Контент-план на январь',                         'p-content', 'u-jasmin', 'todo',        'high',   3, 'u-kristina'],
   ['Список гостей для офлайн-встречи',                'p-offline', 'u-karina', 'todo',        'low',    9, 'u-milena'],
 ];
 

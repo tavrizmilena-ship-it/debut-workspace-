@@ -1,9 +1,9 @@
-import { Folder, Handshake, Lock, MapPin, Megaphone, Mic, Swords, Users, type LucideIcon } from 'lucide-react';
+import { Folder, Handshake, Lock, MapPin, Megaphone, Mic, PenLine, Swords, Users, type LucideIcon } from 'lucide-react';
 import type { Project } from './types';
 import { cn } from './utils';
 
 const ICONS: Record<string, LucideIcon> = {
-  lock: Lock, megaphone: Megaphone, handshake: Handshake, mic: Mic, swords: Swords, 'map-pin': MapPin, users: Users, folder: Folder,
+  lock: Lock, megaphone: Megaphone, handshake: Handshake, mic: Mic, swords: Swords, 'map-pin': MapPin, users: Users, pen: PenLine, folder: Folder,
 };
 
 /** A project's coloured tile with its icon — the same everywhere, so a project is recognisable at a glance. */
