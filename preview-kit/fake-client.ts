@@ -83,7 +83,7 @@ function afterTask(op: 'INSERT' | 'UPDATE', t: Row, o?: Row) {
   if (op === 'INSERT') {
     log('task.created', 'task', t.id, t.title, t.project_id);
     if (!t.assignee_id) for (const m of db.workspace_members.filter((x) => x.is_active)) notify(m.user_id, 'task_pool', `Новая общая задача: «${t.title}» — можно взять`, t.id);
-    else notify(t.assignee_id, 'task_assigned', `Вам новая задача: «${t.title}» (от ${who})`, t.id);
+    else notify(t.assignee_id, 'task_assigned', `Вам новая задача: «${t.title}». Автор: ${who}`, t.id);
     return;
   }
   if (t.archived_at !== o!.archived_at) log(t.archived_at ? 'task.archived' : 'task.restored', 'task', t.id, t.title, t.project_id);
@@ -101,7 +101,7 @@ function afterTask(op: 'INSERT' | 'UPDATE', t: Row, o?: Row) {
       notify(t.created_by, 'task_released', `«${t.title}» вернулась в общие задачи (${who})`, t.id);
     } else {
       log('task.reassigned', 'task', t.id, t.title, t.project_id, { from: o!.assignee_id, to: t.assignee_id });
-      notify(t.assignee_id, 'task_assigned', `Вам новая задача: «${t.title}» (от ${who})`, t.id);
+      notify(t.assignee_id, 'task_assigned', `Вам новая задача: «${t.title}». Автор: ${who}`, t.id);
     }
   }
   if (t.due_date !== o!.due_date) {

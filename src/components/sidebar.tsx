@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { CheckSquare, ChevronsLeft, ChevronsRight, Hand, LayoutDashboard, ListTodo, LogOut, Menu, Users, X } from 'lucide-react';
 import { Wordmark } from '@/components/brand';
 import { useWorkspace } from '@/components/workspace-provider';
+import { TelegramConnect } from '@/components/telegram-connect';
 import { ProjectIcon } from '@/lib/project-icons';
 import { cn } from '@/lib/utils';
 
@@ -90,6 +91,7 @@ export function Sidebar({ name, isAdmin }: { name: string; isAdmin: boolean }) {
         </ul>
       </nav>
       <div className="space-y-0.5 border-t border-line p-2">
+        <TelegramConnect compact={collapsed} />
         {isAdmin && (
           <Link href="/settings/team" title="Команда и доступ"
             className={cn(row, isActive('/settings') ? 'bg-navy text-white' : 'text-ink-muted hover:bg-navy-50 hover:text-ink', collapsed && 'lg:justify-center lg:px-0')}>

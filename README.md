@@ -87,6 +87,16 @@ To add another admin: insert their email into `admin_allowlist` (SQL editor), th
 
 Settings → Team → type a name → **Add member** → copy the code or link → send privately (e.g. Telegram DM).
 
+## Telegram notifications
+
+Every in-app notification is also sent as a Telegram DM to people who connected the bot
+(sidebar → «Telegram-уведомления» → «Подключить Telegram» → Start in the bot).
+
+Setup (once): create a bot with @BotFather, put its token in Vercel as `TELEGRAM_BOT_TOKEN`, redeploy.
+The webhook registers itself the first time someone connects. The database calls
+`/api/telegram/notify` via `pg_net`; the app address it uses is in `public.app_settings` (`site_url`) —
+update it there if the domain changes.
+
 ## Production updates
 
 Work on a branch, open a PR (Vercel builds a preview), merge to `main`. Database changes go in a **new** migration file — never edit an applied one.
