@@ -3,7 +3,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { escapeHtml, siteUrl, telegramConfigured, tg } from '@/lib/telegram';
 
 const ICON: Record<string, string> = {
-  task_assigned: '📌', task_pool: '✋', task_status: '🔄', task_comment: '💬', mention: '👋', task_deadline: '📅',
+  task_assigned: '📌', task_self: '📝', task_pool: '✋', task_status: '🔄', task_comment: '💬', mention: '👋', task_deadline: '📅',
   task_overdue: '⏰', task_claimed: '🙌', task_released: '↩️', task_reassigned: '↪️', event_invited: '🗓', lead_assigned: '✨',
 };
 

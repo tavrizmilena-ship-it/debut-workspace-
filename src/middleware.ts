@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
 // Telegram webhook and the database hook authenticate themselves (secret header / one-time fresh id).
-const PUBLIC_PATHS = ['/join', '/admin-login', '/auth/confirm', '/api/auth/redeem', '/api/telegram/webhook', '/api/telegram/notify'];
+const PUBLIC_PATHS = ['/join', '/admin-login', '/auth/confirm', '/api/auth/redeem', '/api/telegram/webhook', '/api/telegram/notify', '/api/telegram/digest'];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
