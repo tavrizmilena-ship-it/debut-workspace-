@@ -29,6 +29,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Не получилось создать аккаунт. Попробуйте ещё раз.' }, { status: 500 });
   }
 
+  // Belt and braces: make sure the new person is in the team even if the database trigger missed the metadata.
+  await admin.from('workspace_members')
+    .upsert({ workspace_id: ctx.workspaceId, user_id: created.user.id, role: 'member' }, { onConflict: 'workspace_id,user_id', ignoreDuplicates: true });
+
   try {
     const invite = await issueAccessCode(admin, ctx.workspaceId, created.user.id, ctx.userId, siteUrl(request));
     return NextResponse.json({ userId: created.user.id, fullName, ...invite });
