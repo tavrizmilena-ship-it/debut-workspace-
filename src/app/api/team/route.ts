@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { requireAdmin } from '@/lib/workspace';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { issueAccessCode } from '@/lib/issue-code';
+import { siteUrl } from '@/lib/telegram';
 
 /** Admin creates a team member from a name only and gets their personal access code. */
 export async function POST(request: Request) {
@@ -29,7 +30,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    const invite = await issueAccessCode(admin, ctx.workspaceId, created.user.id, ctx.userId);
+    const invite = await issueAccessCode(admin, ctx.workspaceId, created.user.id, ctx.userId, siteUrl(request));
     return NextResponse.json({ userId: created.user.id, fullName, ...invite });
   } catch (e) {
     console.error('issueAccessCode failed', e);

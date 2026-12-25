@@ -4,13 +4,13 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { botUsername, ensureWebhook, hashLinkToken, newLinkToken, telegramConfigured } from '@/lib/telegram';
 
 /** Gives the signed-in person a one-time t.me link that connects their Telegram to their account. */
-export async function POST() {
+export async function POST(request: Request) {
   const ctx = await getContext();
   if (!ctx) return NextResponse.json({ error: 'Нужно войти' }, { status: 401 });
   if (!telegramConfigured()) return NextResponse.json({ error: 'Бот ещё не подключён. Напишите Милене или Тине.' }, { status: 503 });
 
   try {
-    await ensureWebhook();
+    await ensureWebhook(request);
     const token = newLinkToken();
     const admin = createAdminClient();
     const { error } = await admin.from('telegram_link_tokens').insert({ token_hash: hashLinkToken(token), user_id: ctx.userId });

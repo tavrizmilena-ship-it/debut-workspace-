@@ -27,7 +27,7 @@ export async function POST(request: Request) {
   const { data: link } = await admin.from('telegram_links').select('chat_id').eq('user_id', n.user_id).maybeSingle();
   if (!link) return NextResponse.json({ ok: true, skipped: 'not linked' });
 
-  const url = n.entity_type === 'task' ? `${siteUrl()}/?task=${n.entity_id}` : siteUrl();
+  const url = n.entity_type === 'task' ? `${siteUrl(request)}/?task=${n.entity_id}` : siteUrl(request);
   try {
     await tg('sendMessage', {
       chat_id: link.chat_id, parse_mode: 'HTML', disable_web_page_preview: true,

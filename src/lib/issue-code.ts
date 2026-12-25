@@ -7,7 +7,7 @@ import { generateAccessCode, hashAccessCode, joinUrl, normalizeAccessCode } from
  * (devices already signed in stay signed in until access is revoked).
  * Returns the plain code — it is shown once and never stored.
  */
-export async function issueAccessCode(admin: SupabaseClient, workspaceId: string, userId: string, issuedBy: string) {
+export async function issueAccessCode(admin: SupabaseClient, workspaceId: string, userId: string, issuedBy: string, origin?: string) {
   const { error: revokeError } = await admin
     .from('access_codes')
     .update({ revoked_at: new Date().toISOString() })
@@ -23,5 +23,5 @@ export async function issueAccessCode(admin: SupabaseClient, workspaceId: string
     created_by: issuedBy,
   });
   if (error) throw error;
-  return { code, link: joinUrl(code) };
+  return { code, link: joinUrl(code, origin) };
 }

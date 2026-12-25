@@ -24,7 +24,7 @@ export function hashAccessCode(normalized: string): string {
   return createHash('sha256').update(`debut-access:${normalized}`).digest('hex');
 }
 
-export function joinUrl(code: string): string {
-  const base = (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+export function joinUrl(code: string, origin?: string): string {
+  const base = (origin ?? process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
   return `${base}/join#${code}`;
 }

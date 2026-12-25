@@ -20,7 +20,15 @@ export async function tg<T = unknown>(method: string, body: Record<string, unkno
 /** Secret Telegram must send with every webhook call. Derived from the bot token: no extra setting needed. */
 export const webhookSecret = () => createHash('sha256').update(`debut-webhook:${token()}`).digest('hex').slice(0, 48);
 
-export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+/**
+ * The app's public address. Taken from the request itself when there is one (always right, even if the
+ * NEXT_PUBLIC_SITE_URL setting is stale), otherwise from the setting.
+ */
+export function siteUrl(request?: Request) {
+  const host = request?.headers.get('x-forwarded-host') ?? request?.headers.get('host');
+  if (host && !host.startsWith('localhost')) return `https://${host}`;
+  return (process.env.NEXT_PUBLIC_SITE_URL ?? '').replace(/\/$/, '');
+}
 
 let username: string | null = null;
 let webhookFor: string | null = null;
@@ -31,8 +39,8 @@ export async function botUsername() {
 }
 
 /** Points the bot at this deployment (idempotent, done lazily the first time someone connects). */
-export async function ensureWebhook() {
-  const url = `${siteUrl()}/api/telegram/webhook`;
+export async function ensureWebhook(request?: Request) {
+  const url = `${siteUrl(request)}/api/telegram/webhook`;
   if (webhookFor === url) return;
   await tg('setWebhook', { url, secret_token: webhookSecret(), allowed_updates: ['message'], drop_pending_updates: true });
   webhookFor = url;
